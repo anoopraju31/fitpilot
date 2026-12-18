@@ -23,12 +23,12 @@ export default function WorkoutGuide({ plan, session, onStart }) {
   const muscles = [...new Set(day.exercises.flatMap((e) => GUIDES[e.id]?.muscles ?? []))].slice(0, 8);
 
   return (
-    <div className="px-5 pt-8">
+    <div className="px-4 pt-6 sm:px-6 md:pt-10">
       <Link to="/workouts" className="mb-4 inline-block rounded-full bg-zinc-900 px-3 py-2 text-sm text-zinc-400">
         ← Plan
       </Link>
       <div className="text-xs font-semibold text-accent">{WEEKDAYS[day.weekday].toUpperCase()} · WORKOUT GUIDE</div>
-      <h1 className="text-3xl font-bold">{day.title}</h1>
+      <h1 className="text-3xl font-bold md:text-4xl">{day.title}</h1>
       <p className="mt-1 text-sm text-zinc-400">
         ⏱️ ~{estimateMinutes(day)} min · {day.exercises.length} exercises · {day.exercises.reduce((s, e) => s + e.sets, 0)} sets
       </p>
@@ -41,6 +41,9 @@ export default function WorkoutGuide({ plan, session, onStart }) {
         ))}
       </div>
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-start lg:gap-6">
+      {/* Left column (lg): warm-up + tips */}
+      <aside className="lg:sticky lg:top-6">
       {/* Warm-up */}
       <div className="card mt-5">
         <h2 className="mb-2 font-semibold">🔥 Warm-up (5 min)</h2>
@@ -51,8 +54,20 @@ export default function WorkoutGuide({ plan, session, onStart }) {
         </ul>
       </div>
 
+      <div className="hidden lg:block">
+      <div className="card mt-4 text-sm text-zinc-300">
+        <h2 className="mb-1 font-semibold">💡 Coach's tips</h2>
+        <p>
+          Leave 1–2 reps in the tank on each set. When you finish every set at the top of the rep range with good form, add
+          weight next time. Finish with 3–5 minutes of light stretching.
+        </p>
+      </div>
+      </div>
+      </aside>
+
+      <section>
       {/* Exercises with expandable guides */}
-      <h2 className="mb-2 mt-6 font-semibold">Exercises</h2>
+      <h2 className="mb-2 mt-6 font-semibold lg:mt-5">Exercises</h2>
       <div className="space-y-3">
         {day.exercises.map((e, i) => {
           const ex = byId[e.id];
@@ -83,6 +98,8 @@ export default function WorkoutGuide({ plan, session, onStart }) {
         })}
       </div>
 
+
+      <div className="lg:hidden">
       <div className="card mt-5 text-sm text-zinc-300">
         <h2 className="mb-1 font-semibold">💡 Coach's tips</h2>
         <p>
@@ -90,14 +107,17 @@ export default function WorkoutGuide({ plan, session, onStart }) {
           weight next time. Finish with 3–5 minutes of light stretching.
         </p>
       </div>
+      </div>
+      </section>
+      </div>
 
-      <div className="sticky bottom-0 -mx-5 mt-4 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent px-5 pb-4 pt-6">
+      <div className="sticky bottom-0 -mx-4 mt-4 sm:-mx-6 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent px-4 pb-4 pt-6 sm:px-6 md:flex md:justify-end">
         {session ? (
-          <Link to="/workouts" className="btn-primary block w-full text-center text-lg">
+          <Link to="/workouts" className="btn-primary block w-full text-center text-lg md:w-auto md:px-10">
             Resume current workout →
           </Link>
         ) : (
-          <button onClick={() => onStart(dayIdx)} className="btn-primary w-full text-lg">
+          <button onClick={() => onStart(dayIdx)} className="btn-primary w-full text-lg md:w-auto md:px-10">
             ▶ Start this workout
           </button>
         )}

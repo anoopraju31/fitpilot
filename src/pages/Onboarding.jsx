@@ -40,7 +40,7 @@ export default function Onboarding({ initial, onDone, onCancel, onDemo }) {
   const next = () => setStep((s) => s + 1);
 
   return (
-    <div className="flex h-full flex-col px-6 pb-8 pt-12">
+    <div className="mx-auto flex min-h-full w-full max-w-lg flex-col px-6 pb-8 pt-12 md:my-[6vh] md:min-h-[560px] md:rounded-[2rem] md:border md:border-zinc-800 md:bg-zinc-900/40 md:p-10">
       <div className="mb-8 flex items-center gap-3">
         {step > 0 ? (
           <button onClick={() => setStep(step - 1)} className="text-2xl text-zinc-400">←</button>
@@ -77,7 +77,7 @@ export default function Onboarding({ initial, onDone, onCancel, onDemo }) {
             placeholder="e.g. 70"
             className="mt-2 rounded-2xl border border-zinc-700 bg-zinc-900 px-4 py-4 text-lg outline-none focus:border-accent"
           />
-          <div className="flex-1" />
+          <div className="min-h-6 flex-1" />
           <button disabled={!p.name.trim()} onClick={next} className="btn-primary w-full text-lg">
             Let's go →
           </button>
@@ -149,7 +149,7 @@ export default function Onboarding({ initial, onDone, onCancel, onDemo }) {
               </button>
             ))}
           </div>
-          <div className="flex-1" />
+          <div className="min-h-6 flex-1" />
           <button onClick={() => onDone({ ...p, name: p.name.trim() })} className="btn-primary w-full text-lg">
             ✨ Build my plan
           </button>

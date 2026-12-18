@@ -95,12 +95,12 @@ export default function Workout({ profile, plan, history, session, setSession, o
 
 function PickWorkout({ plan, onStart }) {
   return (
-    <div className="px-5 pt-10">
-      <h1 className="mb-1 text-3xl font-bold">Your plan</h1>
+    <div className="px-4 pt-8 sm:px-6 md:pt-10">
+      <h1 className="mb-1 text-3xl font-bold md:text-4xl">Your plan</h1>
       <p className="mb-6 text-zinc-400">Pick any session to start, or open its guide to learn each exercise first.</p>
-      <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
         {plan.map((d, i) => (
-          <div key={i} data-tour={i === 0 ? "plan" : undefined} className="card">
+          <div key={i} data-tour={i === 0 ? "plan" : undefined} className="card flex flex-col">
             <div className="flex items-center justify-between">
               <Link to={`/workouts/${i}`} className="flex-1">
                 <div className="text-xs font-semibold text-accent">{WEEKDAYS[d.weekday].toUpperCase()}</div>
@@ -117,6 +117,7 @@ function PickWorkout({ plan, onStart }) {
                 </Link>
               ))}
             </div>
+            <div className="flex-1" />
             <Link to={`/workouts/${i}`} className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-zinc-700 py-2.5 text-sm font-semibold text-zinc-200 active:scale-[0.98]">
               📖 Workout guide &amp; warm-up
             </Link>
@@ -216,7 +217,7 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
   // ----- Finished all exercises: ask how it felt -----
   if (allDone) {
     return (
-      <div className="flex h-full flex-col items-center justify-center px-6 pt-16 text-center">
+      <div className="mx-auto flex w-full max-w-md flex-col items-center justify-center px-6 pt-16 text-center">
         <div className="text-7xl">🎉</div>
         <h1 className="mt-4 text-3xl font-bold">Workout complete!</h1>
         <p className="mt-2 text-zinc-400">
@@ -241,7 +242,7 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
   const nextItem = session.items[session.exIdx + 1];
 
   return (
-    <div className="px-5 pt-8">
+    <div className="mx-auto w-full max-w-xl px-4 pt-6 sm:px-6 md:pt-10">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <button onClick={quit} className="rounded-full bg-zinc-900 px-3 py-2 text-sm text-zinc-400">✕ End</button>
@@ -265,7 +266,7 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
             <div className="text-xs font-semibold text-accent">
               EXERCISE {session.exIdx + 1} OF {session.items.length}
             </div>
-            <h2 className="text-2xl font-bold leading-tight">{ex.name}</h2>
+            <h2 className="text-xl font-bold leading-tight sm:text-2xl">{ex.name}</h2>
           </div>
           <button onClick={swap} title="Swap exercise" className="rounded-full bg-zinc-800 p-3 text-lg active:rotate-180 transition">🔄</button>
         </div>
@@ -301,7 +302,7 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
         </div>
       ) : (
         <>
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 min-[400px]:flex-row">
             <Stepper label="Reps" value={reps} onChange={setReps} />
             {ex.weighted && <Stepper label="Weight" value={weight} onChange={setWeight} step={2.5} suffix="kg" />}
           </div>
@@ -331,9 +332,9 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
 
       {/* "How to" bottom sheet */}
       {guide && (
-        <div className="absolute inset-0 z-40 flex flex-col justify-end bg-black/70" onClick={() => setGuide(false)}>
-          <div className="max-h-[85%] overflow-y-auto rounded-t-[2rem] border-t border-zinc-700 bg-zinc-900 p-5 pb-8" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-zinc-700" />
+        <div className="absolute inset-0 z-40 flex flex-col justify-end bg-black/70 md:items-center md:justify-center md:p-6" onClick={() => setGuide(false)}>
+          <div className="max-h-[85%] w-full overflow-y-auto rounded-t-[2rem] border-t border-zinc-700 bg-zinc-900 p-5 pb-8 md:max-w-lg md:rounded-[2rem] md:border" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-zinc-700 md:hidden" />
             <div className="mb-4 flex items-center gap-3">
               <span className="text-4xl">{ex.emoji}</span>
               <h3 className="flex-1 text-xl font-bold">{ex.name}</h3>
@@ -355,7 +356,7 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
           <p className="mt-6 text-zinc-400">
             Next: <span className="text-zinc-100">{byId[session.items[session.exIdx]?.id]?.name}</span>
           </p>
-          <div className="mt-8 flex w-full gap-3">
+          <div className="mt-8 flex w-full max-w-sm gap-3">
             <button onClick={() => setRest((r) => ({ ...r, endsAt: r.endsAt + 15000, total: r.total + 15 }))} className="btn-ghost flex-1">
               +15s
             </button>
@@ -373,7 +374,7 @@ function Summary({ summary, onClose, goProgress }) {
   const { workout, newPRs } = summary;
   const vol = useMemo(() => volumeOf(workout), [workout]);
   return (
-    <div className="px-5 pt-12 text-center">
+    <div className="mx-auto w-full max-w-xl px-4 pt-12 text-center sm:px-6">
       <div className="text-7xl">🏆</div>
       <h1 className="mt-3 text-3xl font-bold">Nice work!</h1>
       <p className="text-zinc-400">{workout.title} saved</p>

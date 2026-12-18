@@ -46,6 +46,7 @@ Deep links work in dev (Vite), `npm start` (Express fallback) and on Vercel (`ve
   a warm-up per workout, and a "📖 How to" sheet during live workouts
 - **Progress**: weekly volume/workouts/minutes chart, personal records, workout log
 - **AI coach**: Gemini or Claude with full context of your profile, plan and recent workouts
+- **Responsive**: bottom tab bar on phones (down to 320px), sidebar + multi-column layouts on tablets and desktops
 - **PWA**: "Add to Home Screen" for a full-screen app experience
 - **Try the demo**: one tap on the welcome screen loads a sample athlete with 6 weeks of history
 - **Guided tour**: 9-step spotlight walkthrough of every tab (runs after onboarding; replay from ⚙️)

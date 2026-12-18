@@ -68,10 +68,10 @@ export default function Coach({ profile, plan, history, chat, setChat }) {
   }
 
   return (
-    <div className="flex min-h-full flex-col px-5 pt-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-8 sm:px-6 md:pt-10">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Coach</h1>
+          <h1 className="text-3xl font-bold md:text-4xl">Coach</h1>
           <p className="text-sm text-zinc-400">Knows your plan, history & goals</p>
         </div>
         {chat.length > 0 && (
@@ -94,7 +94,7 @@ export default function Coach({ profile, plan, history, chat, setChat }) {
         {chat.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
-              className={`max-w-[85%] rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${
+              className={`max-w-[85%] rounded-3xl md:max-w-[75%] px-4 py-3 text-[15px] leading-relaxed ${
                 m.role === "user" ? "rounded-br-md bg-accent text-zinc-950" : "rounded-bl-md bg-zinc-800"
               }`}
             >
@@ -113,8 +113,8 @@ export default function Coach({ profile, plan, history, chat, setChat }) {
         <div ref={bottom} />
       </div>
 
-      <div className="sticky bottom-0 -mx-5 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent px-5 pb-4 pt-6">
-        <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
+      <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent px-4 pb-4 pt-6 sm:-mx-6 sm:px-6">
+        <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible">
           {SUGGESTIONS.map((s) => (
             <button key={s} onClick={() => send(s)} className="chip shrink-0 whitespace-nowrap text-zinc-300">
               {s}

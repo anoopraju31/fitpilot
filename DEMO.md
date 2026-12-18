@@ -2,7 +2,7 @@
 
 **Before you present**
 - [ ] `npm run dev` is running, and the coach answers (ask it one question beforehand to warm it up)
-- [ ] Phone on the same Wi-Fi with `http://<laptop-ip>:5173` open, or the laptop on the projector (shows a phone frame)
+- [ ] Phone on the same Wi-Fi with `http://<laptop-ip>:5173` open, or the laptop on the projector (full desktop layout with sidebar)
 - [ ] Start from a clean state: ⚙️ → Reset app
 
 ---

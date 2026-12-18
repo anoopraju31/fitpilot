@@ -28,10 +28,10 @@ export default function Progress({ history }) {
   }
 
   return (
-    <div className="px-5 pt-10">
-      <h1 className="mb-5 text-3xl font-bold">Progress</h1>
+    <div className="px-4 pt-8 sm:px-6 md:pt-10">
+      <h1 className="mb-5 text-3xl font-bold md:text-4xl">Progress</h1>
 
-      <div className="mb-4 grid grid-cols-3 gap-3">
+      <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3 md:gap-4">
         <div className="card">
           <div className="text-xl font-bold">{(totalVol / 1000).toFixed(1)}t</div>
           <div className="text-xs text-zinc-400">lifted</div>
@@ -54,7 +54,7 @@ export default function Progress({ history }) {
             </button>
           ))}
         </div>
-        <div className="h-48">
+        <div className="h-48 sm:h-56 md:h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={series} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="#27272a" />
@@ -71,6 +71,7 @@ export default function Progress({ history }) {
         </div>
       </div>
 
+      <div className="md:grid md:grid-cols-2 md:items-start md:gap-4">
       {prs.length > 0 && (
         <div data-tour="prs" className="card mb-4">
           <h2 className="mb-2 font-semibold">🎖️ Personal records</h2>
@@ -103,6 +104,7 @@ export default function Progress({ history }) {
             <span className="text-xl">{FEEL[w.feeling] ?? ""}</span>
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

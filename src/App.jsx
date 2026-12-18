@@ -4,7 +4,7 @@ import { useStored, clearAll } from "./lib/storage.js";
 import { generatePlan } from "./lib/plan.js";
 import { makeDemoHistory } from "./lib/demoData.js";
 import Tour from "./components/Tour.jsx";
-import TabBar from "./components/TabBar.jsx";
+import TabBar, { SideNav } from "./components/TabBar.jsx";
 import Onboarding from "./pages/Onboarding.jsx";
 import Home from "./pages/Home.jsx";
 import Workout from "./pages/Workout.jsx";
@@ -80,7 +80,7 @@ export default function App() {
           profile ? (
             <Navigate to="/" replace />
           ) : (
-            <div className="app-frame">
+            <div className="app-frame overflow-y-auto">
               <Onboarding onDone={(p) => saveProfile(p, { firstTime: true })} onDemo={startDemo} />
             </div>
           )
@@ -92,7 +92,7 @@ export default function App() {
           !profile ? (
             <Navigate to="/welcome" replace />
           ) : (
-            <div className="app-frame">
+            <div className="app-frame overflow-y-auto">
               <Onboarding initial={profile} onDone={(p) => saveProfile(p, { firstTime: false })} onCancel={() => navigate("/")} />
             </div>
           )
@@ -105,9 +105,12 @@ export default function App() {
           !profile ? (
             <Navigate to="/welcome" replace />
           ) : (
-            <div className="app-frame flex flex-col">
-              <main className="min-h-0 flex-1 overflow-y-auto pb-28">
-                <Outlet />
+            <div className="app-frame flex flex-col md:flex-row">
+              <SideNav live={!!session} name={profile.name} />
+              <main className="min-h-0 flex-1 overflow-y-auto pb-28 md:pb-12">
+                <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col lg:px-4">
+                  <Outlet />
+                </div>
               </main>
               <TabBar live={!!session} />
               {tour && <Tour go={(path) => navigate(path)} onClose={() => setTour(false)} />}

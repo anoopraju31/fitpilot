@@ -10,7 +10,7 @@ export default function ExercisePage() {
   if (!ex) return <Navigate to="/workouts" replace />;
 
   return (
-    <div className="px-5 pt-8">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6 md:pt-10">
       <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/workouts"))} className="mb-4 rounded-full bg-zinc-900 px-3 py-2 text-sm text-zinc-400">
         ← Back
       </button>
