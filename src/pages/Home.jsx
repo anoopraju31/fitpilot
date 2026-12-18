@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { byId } from "../data/exercises.js";
 import { WEEKDAYS, todaysWorkout } from "../lib/plan.js";
 import { streak, thisWeek } from "../lib/stats.js";
@@ -11,7 +12,7 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-export default function Home({ profile, plan, history, session, onStart, onResume, onEditProfile, setHistory, onReset, goCoach }) {
+export default function Home({ profile, plan, history, session, onStart, onResume, onEditProfile, onTour, onDemo, setHistory, onReset, goCoach }) {
   const [menu, setMenu] = useState(false);
   const { day, isToday } = todaysWorkout(plan);
   const dayIdx = plan.indexOf(day);
@@ -36,6 +37,8 @@ export default function Home({ profile, plan, history, session, onStart, onResum
 
       {menu && (
         <div className="card mb-4 flex flex-col gap-2">
+          <button className="btn-ghost text-left" onClick={() => (setMenu(false), onTour())}>🎓 Replay app tour</button>
+          <button className="btn-ghost text-left" onClick={() => (setMenu(false), onDemo())}>🎬 Demo mode (sample athlete + tour)</button>
           <button className="btn-ghost text-left" onClick={onEditProfile}>✏️ Edit profile & rebuild plan</button>
           <button
             className="btn-ghost text-left"
@@ -53,7 +56,7 @@ export default function Home({ profile, plan, history, session, onStart, onResum
       )}
 
       {/* Stats row */}
-      <div className="mb-4 grid grid-cols-3 gap-3">
+      <div data-tour="stats" className="mb-4 grid grid-cols-3 gap-3">
         <div className="card text-center">
           <div className="text-2xl font-bold">🔥 {s}</div>
           <div className="text-xs text-zinc-400">streak</div>
@@ -69,7 +72,7 @@ export default function Home({ profile, plan, history, session, onStart, onResum
       </div>
 
       {/* Week strip */}
-      <div className="card mb-4 flex justify-between">
+      <div data-tour="week" className="card mb-4 flex justify-between">
         {WEEKDAYS.map((d, i) => {
           const planned = plan.some((p) => p.weekday === i);
           const done = doneDays.has(i);
@@ -94,20 +97,23 @@ export default function Home({ profile, plan, history, session, onStart, onResum
 
       {/* Today's workout */}
       {session ? (
-        <button onClick={onResume} className="mb-4 w-full rounded-3xl bg-accent p-5 text-left text-zinc-950">
+        <button data-tour="today" onClick={onResume} className="mb-4 w-full rounded-3xl bg-accent p-5 text-left text-zinc-950">
           <div className="text-sm font-semibold opacity-70">IN PROGRESS</div>
           <div className="text-2xl font-bold">{session.title}</div>
           <div className="mt-2 font-semibold">Resume workout →</div>
         </button>
       ) : (
-        <div className="mb-4 overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950">
+        <div data-tour="today" className="mb-4 overflow-hidden rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950">
           <div className="p-5">
             <div className="text-sm font-semibold text-accent">
               {doneToday ? "✅ DONE TODAY, GREAT WORK" : isToday ? "TODAY'S WORKOUT" : `NEXT UP · ${WEEKDAYS[day.weekday].toUpperCase()}`}
             </div>
             <div className="mt-1 text-2xl font-bold">{day.title}</div>
             <div className="text-sm text-zinc-400">
-              {day.exercises.length} exercises · ~{profile.minutes} min
+              {day.exercises.length} exercises · ~{profile.minutes} min ·{" "}
+              <Link to={`/workouts/${dayIdx}`} className="text-accent underline-offset-2 hover:underline">
+                📖 View guide
+              </Link>
             </div>
             <ul className="mt-4 space-y-2">
               {day.exercises.map((e) => (

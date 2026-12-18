@@ -1,38 +1,62 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import { useStored, clearAll } from "./lib/storage.js";
 import { generatePlan } from "./lib/plan.js";
-import Onboarding from "./screens/Onboarding.jsx";
-import Home from "./screens/Home.jsx";
-import Workout from "./screens/Workout.jsx";
-import Progress from "./screens/Progress.jsx";
-import Coach from "./screens/Coach.jsx";
+import { makeDemoHistory } from "./lib/demoData.js";
+import Tour from "./components/Tour.jsx";
 import TabBar from "./components/TabBar.jsx";
+import Onboarding from "./pages/Onboarding.jsx";
+import Home from "./pages/Home.jsx";
+import Workout from "./pages/Workout.jsx";
+import Progress from "./pages/Progress.jsx";
+import Coach from "./pages/Coach.jsx";
+import WorkoutGuide from "./pages/WorkoutGuide.jsx";
+import ExercisePage from "./pages/ExercisePage.jsx";
+
+// URL map
+//   /welcome        onboarding (new users)
+//   /profile/edit   edit profile & rebuild plan
+//   /               home
+//   /workouts       plan list + live workout session
+//   /workouts/:day  workout guide: warm-up + how-to for every exercise
+//   /exercises/:id  how-to guide for one exercise
+//   /progress       charts, PRs, history
+//   /coach          AI coach chat
 
 export default function App() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // New page starts at the top (the <main> element is the scroll container)
+  useEffect(() => {
+    document.querySelector("main")?.scrollTo(0, 0);
+  }, [pathname]);
   const [profile, setProfile] = useStored("profile", null);
   const [plan, setPlan] = useStored("plan", []);
   const [history, setHistory] = useStored("history", []);
   const [session, setSession] = useStored("session", null); // in-progress workout survives refresh
   const [chat, setChat] = useStored("chat", []);
-  const [tab, setTab] = useState(session ? "workout" : "home");
-  const [editing, setEditing] = useState(false);
+  const [tour, setTour] = useState(false);
 
-  if (!profile || editing) {
-    return (
-      <div className="app-frame">
-        <Onboarding
-          initial={profile}
-          onDone={(p) => {
-            setProfile(p);
-            setPlan(generatePlan(p));
-            setEditing(false);
-            setTab("home");
-          }}
-          onCancel={profile ? () => setEditing(false) : null}
-        />
-      </div>
-    );
-  }
+  // "Try the demo": a ready-made athlete with 6 weeks of history, then the guided tour
+  const startDemo = () => {
+    const demoProfile = { name: "Alex", goal: "muscle", level: "intermediate", equipment: "dumbbells", days: 4, minutes: 45, weight: "75" };
+    const demoPlan = generatePlan(demoProfile);
+    setProfile(demoProfile);
+    setPlan(demoPlan);
+    setHistory(makeDemoHistory(demoPlan));
+    setChat([]);
+    setSession(null);
+    navigate("/");
+    setTour(true);
+  };
+
+  const saveProfile = (p, { firstTime }) => {
+    setProfile(p);
+    setPlan(generatePlan(p));
+    navigate("/");
+    if (firstTime) setTour(true); // first-time users get the tour
+  };
 
   const startWorkout = (dayIdx) => {
     const day = plan[dayIdx];
@@ -42,43 +66,96 @@ export default function App() {
       exIdx: 0,
       items: day.exercises.map((e) => ({ ...e, done: [] })),
     });
-    setTab("workout");
+    navigate("/workouts");
   };
 
   const shared = { profile, plan, history };
 
   return (
-    <div className="app-frame flex flex-col">
-      <main className="min-h-0 flex-1 overflow-y-auto pb-28">
-        {tab === "home" && (
-          <Home
-            {...shared}
-            session={session}
-            onStart={startWorkout}
-            onResume={() => setTab("workout")}
-            onEditProfile={() => setEditing(true)}
-            setHistory={setHistory}
-            onReset={() => {
-              clearAll();
-              location.reload();
-            }}
-            goCoach={() => setTab("coach")}
-          />
-        )}
-        {tab === "workout" && (
-          <Workout
-            {...shared}
-            session={session}
-            setSession={setSession}
-            onStart={startWorkout}
-            onFinish={(w) => setHistory((h) => [...h, w])}
-            goProgress={() => setTab("progress")}
-          />
-        )}
-        {tab === "progress" && <Progress history={history} />}
-        {tab === "coach" && <Coach {...shared} chat={chat} setChat={setChat} />}
-      </main>
-      <TabBar tab={tab} setTab={setTab} live={!!session} />
-    </div>
+    <Routes>
+      {/* Onboarding pages (no tab bar) */}
+      <Route
+        path="/welcome"
+        element={
+          profile ? (
+            <Navigate to="/" replace />
+          ) : (
+            <div className="app-frame">
+              <Onboarding onDone={(p) => saveProfile(p, { firstTime: true })} onDemo={startDemo} />
+            </div>
+          )
+        }
+      />
+      <Route
+        path="/profile/edit"
+        element={
+          !profile ? (
+            <Navigate to="/welcome" replace />
+          ) : (
+            <div className="app-frame">
+              <Onboarding initial={profile} onDone={(p) => saveProfile(p, { firstTime: false })} onCancel={() => navigate("/")} />
+            </div>
+          )
+        }
+      />
+
+      {/* Main app pages (with tab bar); everything here requires a profile */}
+      <Route
+        element={
+          !profile ? (
+            <Navigate to="/welcome" replace />
+          ) : (
+            <div className="app-frame flex flex-col">
+              <main className="min-h-0 flex-1 overflow-y-auto pb-28">
+                <Outlet />
+              </main>
+              <TabBar live={!!session} />
+              {tour && <Tour go={(path) => navigate(path)} onClose={() => setTour(false)} />}
+            </div>
+          )
+        }
+      >
+        <Route
+          index
+          element={
+            <Home
+              {...shared}
+              session={session}
+              onStart={startWorkout}
+              onResume={() => navigate("/workouts")}
+              onEditProfile={() => navigate("/profile/edit")}
+              onTour={() => setTour(true)}
+              onDemo={startDemo}
+              setHistory={setHistory}
+              onReset={() => {
+                clearAll();
+                location.assign("/welcome");
+              }}
+              goCoach={() => navigate("/coach")}
+            />
+          }
+        />
+        <Route
+          path="workouts"
+          element={
+            <Workout
+              {...shared}
+              session={session}
+              setSession={setSession}
+              onStart={startWorkout}
+              onFinish={(w) => setHistory((h) => [...h, w])}
+              goProgress={() => navigate("/progress")}
+            />
+          }
+        />
+        <Route path="workouts/:day" element={<WorkoutGuide plan={plan} session={session} onStart={startWorkout} />} />
+        <Route path="exercises/:id" element={<ExercisePage />} />
+        <Route path="progress" element={<Progress history={history} />} />
+        <Route path="coach" element={<Coach {...shared} chat={chat} setChat={setChat} />} />
+      </Route>
+
+      {/* Unknown URLs go home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

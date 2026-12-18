@@ -35,7 +35,9 @@ export default function Coach({ profile, plan, history, chat, setChat }) {
   const [busy, setBusy] = useState(false);
   const bottom = useRef(null);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth" }), [chat, busy]);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chat, busy]);
 
   async function send(text) {
     const q = text.trim();
@@ -49,6 +51,7 @@ export default function Coach({ profile, plan, history, chat, setChat }) {
       const res = await fetch("/api/coach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(25000), // never hang the demo
         body: JSON.stringify({
           messages: next.map(({ role, content }) => ({ role, content })),
           context: { profile, plan: planText(plan), history: historySummary(history) },
@@ -119,6 +122,7 @@ export default function Coach({ profile, plan, history, chat, setChat }) {
           ))}
         </div>
         <form
+          data-tour="coach-input"
           onSubmit={(e) => {
             e.preventDefault();
             send(input);

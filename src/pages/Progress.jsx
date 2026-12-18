@@ -46,7 +46,7 @@ export default function Progress({ history }) {
         </div>
       </div>
 
-      <div className="card mb-4">
+      <div data-tour="chart" className="card mb-4">
         <div className="mb-3 flex gap-2">
           {Object.entries(METRICS).map(([k, m]) => (
             <button key={k} onClick={() => setMetric(k)} className={`chip text-xs ${metric === k ? "chip-on" : "text-zinc-400"}`}>
@@ -72,7 +72,7 @@ export default function Progress({ history }) {
       </div>
 
       {prs.length > 0 && (
-        <div className="card mb-4">
+        <div data-tour="prs" className="card mb-4">
           <h2 className="mb-2 font-semibold">🎖️ Personal records</h2>
           {prs.slice(0, 6).map((p) => (
             <div key={p.name} className="flex items-center justify-between border-b border-zinc-800 py-2 text-sm last:border-0">

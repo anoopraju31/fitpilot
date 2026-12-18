@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import ExerciseGuide from "../components/ExerciseGuide.jsx";
 import { byId, alternativeFor } from "../data/exercises.js";
 import { WEEKDAYS } from "../lib/plan.js";
 import { personalRecords, volumeOf } from "../lib/stats.js";
@@ -95,26 +97,29 @@ function PickWorkout({ plan, onStart }) {
   return (
     <div className="px-5 pt-10">
       <h1 className="mb-1 text-3xl font-bold">Your plan</h1>
-      <p className="mb-6 text-zinc-400">Pick any session to start. You can train off-schedule too.</p>
+      <p className="mb-6 text-zinc-400">Pick any session to start, or open its guide to learn each exercise first.</p>
       <div className="space-y-3">
         {plan.map((d, i) => (
-          <div key={i} className="card">
+          <div key={i} data-tour={i === 0 ? "plan" : undefined} className="card">
             <div className="flex items-center justify-between">
-              <div>
+              <Link to={`/workouts/${i}`} className="flex-1">
                 <div className="text-xs font-semibold text-accent">{WEEKDAYS[d.weekday].toUpperCase()}</div>
                 <div className="text-xl font-bold">{d.title}</div>
-              </div>
+              </Link>
               <button onClick={() => onStart(i)} className="rounded-2xl bg-accent px-5 py-3 font-bold text-zinc-950 active:scale-95">
                 ▶ Start
               </button>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {d.exercises.map((e) => (
-                <span key={e.id} className="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-300">
+                <Link key={e.id} to={`/exercises/${e.id}`} className="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-300 active:bg-zinc-700">
                   {byId[e.id].emoji} {byId[e.id].name}
-                </span>
+                </Link>
               ))}
             </div>
+            <Link to={`/workouts/${i}`} className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-zinc-700 py-2.5 text-sm font-semibold text-zinc-200 active:scale-[0.98]">
+              📖 Workout guide &amp; warm-up
+            </Link>
           </div>
         ))}
       </div>
@@ -129,6 +134,7 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
   const [weight, setWeight] = useState(0);
   const [rest, setRest] = useState(null); // { endsAt, total }
   const [hold, setHold] = useState(null); // { endsAt, total } for timed exercises
+  const [guide, setGuide] = useState(false); // "How to" bottom sheet
   const now = useNow(true);
 
   // Reset inputs when the exercise changes
@@ -264,6 +270,9 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
           <button onClick={swap} title="Swap exercise" className="rounded-full bg-zinc-800 p-3 text-lg active:rotate-180 transition">🔄</button>
         </div>
         <p className="mt-3 rounded-2xl bg-zinc-950/60 p-3 text-sm text-zinc-300">💡 {ex.cue}</p>
+        <button onClick={() => setGuide(true)} className="mt-2 w-full rounded-2xl border border-zinc-700 py-2.5 text-sm font-semibold text-zinc-200 active:scale-[0.98]">
+          📖 How to do it
+        </button>
 
         {/* Set dots */}
         <div className="mt-4 flex items-center gap-2">
@@ -317,6 +326,22 @@ function ActiveSession({ profile, history, session, setSession, onComplete }) {
           <span>Up next:</span>
           <span className="text-lg">{byId[nextItem.id].emoji}</span>
           <span className="text-zinc-200">{byId[nextItem.id].name}</span>
+        </div>
+      )}
+
+      {/* "How to" bottom sheet */}
+      {guide && (
+        <div className="absolute inset-0 z-40 flex flex-col justify-end bg-black/70" onClick={() => setGuide(false)}>
+          <div className="max-h-[85%] overflow-y-auto rounded-t-[2rem] border-t border-zinc-700 bg-zinc-900 p-5 pb-8" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-zinc-700" />
+            <div className="mb-4 flex items-center gap-3">
+              <span className="text-4xl">{ex.emoji}</span>
+              <h3 className="flex-1 text-xl font-bold">{ex.name}</h3>
+              <button onClick={() => setGuide(false)} className="rounded-full bg-zinc-800 px-3 py-2 text-sm">✕</button>
+            </div>
+            <ExerciseGuide id={ex.id} onNavigate={() => setGuide(false)} />
+            <button onClick={() => setGuide(false)} className="btn-primary mt-4 w-full">Got it, back to my set</button>
+          </div>
         </div>
       )}
 

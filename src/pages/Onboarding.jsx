@@ -30,7 +30,7 @@ const STEPS = [
   },
 ];
 
-export default function Onboarding({ initial, onDone, onCancel }) {
+export default function Onboarding({ initial, onDone, onCancel, onDemo }) {
   const [p, setP] = useState(
     initial ?? { name: "", goal: "", level: "", equipment: "", days: 3, minutes: 45, weight: "" }
   );
@@ -81,6 +81,11 @@ export default function Onboarding({ initial, onDone, onCancel }) {
           <button disabled={!p.name.trim()} onClick={next} className="btn-primary w-full text-lg">
             Let's go →
           </button>
+          {!initial && (
+            <button onClick={onDemo} className="btn-ghost mt-3 w-full">
+              👀 Just exploring? Try the demo
+            </button>
+          )}
         </div>
       )}
 

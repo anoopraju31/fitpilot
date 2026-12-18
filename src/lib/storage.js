@@ -18,7 +18,9 @@ export function save(key, value) {
 /** useState that persists to localStorage. */
 export function useStored(key, fallback) {
   const [value, setValue] = useState(() => load(key, fallback));
-  useEffect(() => save(key, value), [key, value]);
+  useEffect(() => {
+    save(key, value);
+  }, [key, value]);
   return [value, setValue];
 }
 
